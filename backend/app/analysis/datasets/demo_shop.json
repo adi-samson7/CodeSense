@@ -1,0 +1,96 @@
+{
+  "name": "demo_shop",
+  "description": "Built-in dataset for samples/demo_shop. Expected files/symbols are hand-verified.",
+  "questions": [
+    {
+      "question": "Where is authentication implemented?",
+      "expected_files": ["backend/app/services/auth.py", "backend/app/security/tokens.py"],
+      "expected_symbols": ["AuthService", "authenticate", "validate_token"],
+      "reference_answer": "AuthService.authenticate in backend/app/services/auth.py checks credentials via UserRepository and issues tokens with create_token from backend/app/security/tokens.py; validate_token verifies tokens."
+    },
+    {
+      "question": "What calls validate_token?",
+      "expected_files": ["backend/app/main.py", "backend/tests/test_auth.py"],
+      "expected_symbols": ["get_user", "test_validate_token_roundtrip"],
+      "reference_answer": "get_user in backend/app/main.py and the test test_validate_token_roundtrip call validate_token."
+    },
+    {
+      "question": "What happens when a user submits the login form?",
+      "expected_files": ["frontend/src/LoginForm.tsx", "frontend/src/api.ts", "backend/app/main.py", "backend/app/services/auth.py"],
+      "expected_symbols": ["handleSubmit", "login", "authenticate", "find_by_username", "create_token"],
+      "reference_answer": "LoginForm.handleSubmit calls login() in api.ts which POSTs to /api/login; the FastAPI login handler builds AuthService and calls authenticate, which loads the user with UserRepository.find_by_username, verifies the password and returns create_token(user.id)."
+    },
+    {
+      "question": "Which functions read from the users table or User model?",
+      "expected_files": ["backend/app/repositories/users.py"],
+      "expected_symbols": ["find_by_username", "get_by_id"],
+      "reference_answer": "UserRepository.find_by_username and UserRepository.get_by_id query the User model."
+    },
+    {
+      "question": "How are tokens signed and verified?",
+      "expected_files": ["backend/app/security/tokens.py"],
+      "expected_symbols": ["create_token", "decode_token", "_sign"],
+      "reference_answer": "create_token base64-encodes the claims and appends an HMAC-SHA256 signature from _sign using JWT_SECRET; decode_token recomputes the signature and compares it with hmac.compare_digest."
+    },
+    {
+      "question": "How does a new user get registered?",
+      "expected_files": ["backend/app/main.py", "backend/app/services/auth.py", "backend/app/repositories/users.py"],
+      "expected_symbols": ["register", "save", "hash_password"],
+      "reference_answer": "POST /api/users is handled by register in main.py, which calls AuthService.register; that hashes the password, creates a User and persists it via UserRepository.save."
+    },
+    {
+      "question": "What does the Go inventory service do when reserving stock?",
+      "expected_files": ["services/inventory/stock.go"],
+      "expected_symbols": ["Reserve", "handleReserve"],
+      "reference_answer": "Store.Reserve looks up the SKU and returns an error if stock is insufficient, otherwise decrements Count; handleReserve is registered on /inventory/reserve."
+    },
+    {
+      "question": "Are there circular imports in the backend?",
+      "expected_files": ["backend/app/utils/a.py", "backend/app/utils/b.py"],
+      "expected_symbols": ["ping", "pong"],
+      "reference_answer": "Yes: backend/app/utils/a.py imports b and b.py imports a (ping/pong call each other)."
+    }
+  ],
+  "graph_ground_truth": {
+    "edges": [
+      ["login@backend/app/main.py", "CALLS", "AuthService.authenticate"],
+      ["login@backend/app/main.py", "CALLS", "get_session"],
+      ["get_user", "CALLS", "validate_token"],
+      ["get_user", "CALLS", "get_session"],
+      ["get_user", "CALLS", "UserRepository.get_by_id"],
+      ["register@backend/app/main.py", "CALLS", "AuthService.register"],
+      ["register@backend/app/main.py", "CALLS", "get_session"],
+      ["AuthService.register", "CALLS", "hash_password"],
+      ["handleReserve", "CALLS", "Store.Reserve"],
+      ["AuthService.authenticate", "CALLS", "UserRepository.find_by_username"],
+      ["AuthService.authenticate", "CALLS", "AuthService.verify_password"],
+      ["AuthService.authenticate", "CALLS", "create_token"],
+      ["AuthService.verify_password", "CALLS", "hash_password"],
+      ["AuthService.register", "CALLS", "UserRepository.save"],
+      ["validate_token", "CALLS", "decode_token"],
+      ["create_token", "CALLS", "_sign"],
+      ["decode_token", "CALLS", "_sign"],
+      ["LoginForm.handleSubmit", "CALLS", "login@frontend/src/api.ts"],
+      ["Greeter.greet", "CALLS", "Greeter.format"],
+      ["Greeter.greetAll", "CALLS", "Greeter.greet"],
+      ["handleReserve", "CALLS", "NewStore"],
+      ["Greeter", "IMPLEMENTS", "Greeting"],
+      ["UserRepository.find_by_username", "READS_FROM", "User"],
+      ["UserRepository.get_by_id", "READS_FROM", "User"],
+      ["test_validate_token_roundtrip", "TESTS", "validate_token"],
+      ["test_validate_token_roundtrip", "CALLS", "validate_token"],
+      ["test_validate_token_roundtrip", "CALLS", "create_token"],
+      ["test_validate_token_roundtrip", "TESTS", "create_token"]
+    ],
+    "entities": [
+      "AuthService", "UserRepository", "User", "Order", "validate_token", "create_token", "decode_token",
+      "hash_password", "login", "get_user", "register", "LoginForm", "getUser", "Greeter", "Greeting",
+      "Store", "Item", "Reserve", "NewStore", "ping", "pong"
+    ],
+    "paths": [
+      ["LoginForm.handleSubmit", "UserRepository.find_by_username"],
+      ["get_user", "decode_token"],
+      ["register@backend/app/main.py", "UserRepository.save"]
+    ]
+  }
+}

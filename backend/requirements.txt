@@ -1,0 +1,29 @@
+# CPU PyTorch wheel (smaller). For CUDA, install torch from the matching index first.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+SQLAlchemy==2.1.9
+httpx==0.29.0
+python-multipart==0.0.34
+pathspec==1.1.1
+PyYAML==6.0.4
+cryptography==50.0.2
+
+# code analysis
+tree-sitter==0.27.0
+tree-sitter-language-pack==1.28.0
+networkx==3.7
+
+# storage
+qdrant-client==1.20.0
+neo4j==6.4.1
+
+# local models
+sentence-transformers==6.3.0
+
+# tests
+pytest==9.2.0

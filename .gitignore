@@ -1,0 +1,61 @@
+# --- runtime data: database, cloned/uploaded repos, vectors, and the key that
+# --- encrypts your API keys. Never commit this folder.
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+secret.key
+
+# --- secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+
+# --- python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# --- node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- test output
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+
+# --- logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# --- editors, tools and OS files
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

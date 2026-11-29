@@ -1,0 +1,60 @@
+# Optional services for CodeSense. The app itself runs without Docker (embedded graph +
+# embedded Qdrant). Use this to run Neo4j / a Qdrant server / Ollama in containers.
+#
+#   docker compose up -d neo4j qdrant          # databases only
+#   docker compose --profile ollama up -d      # + Ollama (CPU)
+#   docker compose --profile app up -d --build # + CodeSense backend container
+#
+# Then set CODESENSE_GRAPH_BACKEND=neo4j and CODESENSE_QDRANT_URL=http://localhost:6333.
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    restart: unless-stopped
+    ports: ["7474:7474", "7687:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/codesense-password
+      NEO4J_server_memory_heap_max__size: 1G
+    volumes: [neo4j-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p codesense-password 'RETURN 1' || exit 1"]
+      interval: 10s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    ports: ["6333:6333"]
+    volumes: [qdrant-data:/qdrant/storage]
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports: ["11434:11434"]
+    volumes: [ollama-data:/root/.ollama]
+
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    environment:
+      CODESENSE_DATA_DIR: /data
+      CODESENSE_GRAPH_BACKEND: neo4j
+      CODESENSE_NEO4J_URI: bolt://neo4j:7687
+      CODESENSE_QDRANT_URL: http://qdrant:6333
+      CODESENSE_OLLAMA_URL: http://ollama:11434
+    volumes:
+      - codesense-data:/data
+      # mount folders you want to import as local repositories (read-only)
+      # - /path/to/code:/repos:ro
+    depends_on:
+      neo4j: { condition: service_healthy }
+      qdrant: { condition: service_started }
+
+volumes:
+  neo4j-data:
+  qdrant-data:
+  ollama-data:
+  codesense-data:
